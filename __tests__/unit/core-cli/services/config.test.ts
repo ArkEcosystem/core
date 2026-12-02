@@ -31,7 +31,7 @@ describe("Config", () => {
 
     it("should setup a new config with default values", () => {
         expect(config.get("token")).toBe("ark");
-        expect(config.get("channel")).toBeOneOf(["latest", "next"]);
+        expect(config.get("channel")).toBeOneOf(["latest-node24", "next"]);
     });
 
     it("should set and get a value", () => {
@@ -99,8 +99,8 @@ describe("Config", () => {
     });
 
     describe("#getRegistryChannel", () => {
-        it("should return latest", () => {
-            expect(config.getRegistryChannel("3.0.0")).toEqual("latest");
+        it("should return latest-node24", () => {
+            expect(config.getRegistryChannel("3.0.0")).toEqual("latest-node24");
         });
 
         it("should return next", () => {
