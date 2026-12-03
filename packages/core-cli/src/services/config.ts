@@ -150,7 +150,7 @@ export class Config {
     private getRegistryChannel(version: string): string {
         const channels: string[] = ["next", "rc"];
 
-        let channel = "latest";
+        let channel = "latest-node24";
         for (const item of channels) {
             if (version.includes(`-${item}`)) {
                 channel = item;
