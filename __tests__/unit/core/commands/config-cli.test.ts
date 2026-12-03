@@ -54,20 +54,30 @@ describe("Command", () => {
             .spyOn(cli.app.get(Container.Identifiers.Installer), "install")
             .mockImplementation();
 
-        await cli.withFlags({ channel: "latest" }).execute(Command);
+        await cli.withFlags({ channel: "latest-node24" }).execute(Command);
 
-        expect(config.get("channel")).toBe("latest");
-        expect(install).toHaveBeenCalledWith("@arkecosystem/core", "latest");
+        expect(config.get("channel")).toBe("latest-node24");
+        expect(install).toHaveBeenCalledWith("@arkecosystem/core", "latest-node24");
 
         await cli.withFlags({ channel: "next" }).execute(Command);
 
         expect(config.get("channel")).toBe("next");
         expect(install).toHaveBeenCalledWith("@arkecosystem/core", "next");
 
-        await cli.withFlags({ channel: "latest" }).execute(Command);
+        await cli.withFlags({ channel: "latest-node24" }).execute(Command);
 
-        expect(config.get("channel")).toBe("latest");
-        expect(install).toHaveBeenCalledWith("@arkecosystem/core", "latest");
+        expect(config.get("channel")).toBe("latest-node24");
+        expect(install).toHaveBeenCalledWith("@arkecosystem/core", "latest-node24");
+    });
+
+    it("should not accept the latest channel", async () => {
+        const install: jest.SpyInstance = jest.spyOn(cli.app.get(Container.Identifiers.Installer), "install");
+
+        await expect(cli.withFlags({ channel: "latest" }).execute(Command)).rejects.toThrow(
+            '"channel" must be one of [next, latest-node24, rc]',
+        );
+
+        expect(install).not.toHaveBeenCalled();
     });
 
     it("should fail to change the channel if the new and old are the same", async () => {
@@ -77,10 +87,10 @@ describe("Command", () => {
             exitCode: 0,
         });
 
-        await cli.withFlags({ channel: "latest" }).execute(Command);
+        await cli.withFlags({ channel: "latest-node24" }).execute(Command);
 
-        await expect(cli.withFlags({ channel: "latest" }).execute(Command)).rejects.toThrow(
-            'You are already on the "latest" channel.',
+        await expect(cli.withFlags({ channel: "latest-node24" }).execute(Command)).rejects.toThrow(
+            'You are already on the "latest-node24" channel.',
         );
     });
 });

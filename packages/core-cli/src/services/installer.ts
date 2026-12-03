@@ -13,7 +13,7 @@ export class Installer {
      * @param {string} pkg
      * @memberof Installer
      */
-    public install(pkg: string, tag: string = "latest"): void {
+    public install(pkg: string, tag: string = "latest-node24"): void {
         this.installPeerDependencies(pkg, tag);
 
         try {
@@ -31,7 +31,7 @@ export class Installer {
         console.log(stdout);
     }
 
-    public installPeerDependencies(pkg: string, tag: string = "latest"): void {
+    public installPeerDependencies(pkg: string, tag: string = "latest-node24"): void {
         const { stdout, stderr, exitCode } = sync(`yarn info ${pkg}@${tag} peerDependencies --json`, { shell: true });
 
         if (exitCode !== 0) {
