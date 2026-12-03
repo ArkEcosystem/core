@@ -4,7 +4,7 @@ WORKDIR /home/node/core
 
 ADD docker/production/entrypoint.sh /entrypoint.sh
 
-ARG core_channel=latest
+ARG core_channel=latest-node24
 
 RUN apk add --no-cache --virtual .build-deps make gcc g++ python3 git \
     && apk add --no-cache bash sudo git openntpd openssl \

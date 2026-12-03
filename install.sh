@@ -81,7 +81,7 @@ while true; do
   case "${install_target,,}" in
     1|mainnet)
       install_target='MainNET'
-      core_package='@arkecosystem/core'
+      core_package='@arkecosystem/core@latest-node24'
       config_args=()
       break
       ;;

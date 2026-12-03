@@ -35,7 +35,9 @@ describe("Installer.install", () => {
             'rm -f "`yarn global dir`"/node_modules/better-sqlite3/build/Release/better_sqlite3.node',
             { shell: true },
         );
-        expect(spySync).toHaveBeenCalledWith("yarn global add @arkecosystem/core@latest --force", { shell: true });
+        expect(spySync).toHaveBeenCalledWith("yarn global add @arkecosystem/core@latest-node24 --force", {
+            shell: true,
+        });
     });
 
     it("should install specific package when tag is provided", () => {
@@ -69,7 +71,9 @@ describe("Installer.install", () => {
             'rm -f "`yarn global dir`"/node_modules/better-sqlite3/build/Release/better_sqlite3.node',
             { shell: true },
         );
-        expect(spySync).toHaveBeenCalledWith("yarn global add @arkecosystem/core@latest --force", { shell: true });
+        expect(spySync).toHaveBeenCalledWith("yarn global add @arkecosystem/core@latest-node24 --force", {
+            shell: true,
+        });
     });
 });
 
@@ -121,7 +125,7 @@ describe("Installer.installPeerDependencies", () => {
 
         expect(() => installer.installPeerDependencies("@arkecosystem/core")).toThrow("stderr");
 
-        expect(spySync).toHaveBeenCalledWith("yarn info @arkecosystem/core@latest peerDependencies --json", {
+        expect(spySync).toHaveBeenCalledWith("yarn info @arkecosystem/core@latest-node24 peerDependencies --json", {
             shell: true,
         });
     });
