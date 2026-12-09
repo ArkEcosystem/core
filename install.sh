@@ -75,24 +75,24 @@ if command -v yarn >/dev/null 2>&1; then
   fi
 fi
 
-printf 'Select the network:\n  1) MainNET\n  2) DevNET\n'
+printf 'Select the network:\n  1) mainnet\n  2) devnet\n'
 while true; do
-  read -r -p 'Choose MainNET or DevNET: ' install_target
+  read -r -p 'Choose mainnet or devnet: ' install_target
   case "${install_target,,}" in
     1|mainnet)
-      install_target='MainNET'
+      install_target='mainnet'
       core_package='@arkecosystem/core@latest-node24'
       config_args=()
       break
       ;;
     2|devnet)
-      install_target='DevNET'
+      install_target='devnet'
       core_package='@arkecosystem/core@rc'
       config_args=(--network=devnet)
       break
       ;;
     *)
-      printf 'Please enter MainNET or DevNET.\n' >&2
+      printf 'Please enter mainnet or devnet.\n' >&2
       ;;
   esac
 done
