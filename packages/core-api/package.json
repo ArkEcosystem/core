@@ -35,7 +35,7 @@
         "qs": "6.16.1",
         "rate-limiter-flexible": "4.0.1",
         "semaphore": "1.1.0",
-        "semver": "7.5.4"
+        "semver": "7.8.6"
     },
     "devDependencies": {
         "@types/hapi__boom": "7.4.1",
