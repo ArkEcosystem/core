@@ -99,6 +99,17 @@ while true; do
 done
 heading "Selected ${install_target}."
 
+db_user=''
+if read_yes_no 'Would you like to configure a PostgreSQL user and database?'; then
+  read -r -p 'Database username: ' db_user
+  read -r -s -p 'Database password: ' db_password; printf '\n'
+  read -r -p 'Database name: ' db_name
+  [[ -n $db_user && -n $db_password && -n $db_name ]] || die 'Username, password, and database name must be non-empty.'
+
+  printf 'User: %s\nDatabase: %s\n' "$db_user" "$db_name"
+  read_yes_no 'Create/update these database settings?' || die 'Database setup cancelled.'
+fi
+
 # APT repository setup is repeated safely and keys are installed as dearmored keyrings.
 install_apt_key() {
   local url=$1 destination=$2 temporary
@@ -203,15 +214,7 @@ fi
 
 success 'ARK Core and system dependencies are installed.'
 
-if read_yes_no 'Would you like to configure a PostgreSQL user and database now?'; then
-  read -r -p 'Database username: ' db_user
-  read -r -s -p 'Database password: ' db_password; printf '\n'
-  read -r -p 'Database name: ' db_name
-  [[ -n $db_user && -n $db_password && -n $db_name ]] || die 'Username, password, and database name must be non-empty.'
-
-  printf 'User: %s\nDatabase: %s\n' "$db_user" "$db_name"
-  read_yes_no 'Create/update these database settings?' || die 'Database setup cancelled.'
-
+if [[ -n $db_user ]]; then
   user_exists=$(sudo -u postgres psql -XAtq -v db_user="$db_user" -f - <<'SQL'
 SELECT 1 FROM pg_roles WHERE rolname = :'db_user';
 SQL
