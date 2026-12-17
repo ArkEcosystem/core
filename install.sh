@@ -270,3 +270,4 @@ fi
 rm -f "$INSTALL_MARKER"
 success 'ARK Core setup complete.'
 printf 'Open a new shell (or run: source ~/.bashrc) to load PATH and locale changes.\n'
+printf 'Then start the relay with "ark relay:start" and follow its log with "ark relay:log".\n'
