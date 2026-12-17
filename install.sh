@@ -101,10 +101,12 @@ heading "Selected ${install_target}."
 
 db_user=''
 if read_yes_no 'Would you like to configure a PostgreSQL user and database?'; then
-  read -r -p 'Database username: ' db_user
+  read -r -p 'Database username [ark]: ' db_user
+  db_user=${db_user:-ark}
   read -r -s -p 'Database password: ' db_password; printf '\n'
-  read -r -p 'Database name: ' db_name
-  [[ -n $db_user && -n $db_password && -n $db_name ]] || die 'Username, password, and database name must be non-empty.'
+  [[ -n $db_password ]] || die 'The database password must be non-empty.'
+  read -r -p "Database name [ark_${install_target,,}]: " db_name
+  db_name=${db_name:-ark_${install_target,,}}
 
   printf 'User: %s\nDatabase: %s\n' "$db_user" "$db_name"
   read_yes_no 'Create/update these database settings?' || die 'Database setup cancelled.'
