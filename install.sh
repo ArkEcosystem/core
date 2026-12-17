@@ -209,7 +209,9 @@ sudo pm2 set pm2-logrotate:retain 7
 
 heading 'Installing ARK Core'
 touch "$INSTALL_MARKER"
-yarn global add "$core_package"
+until yarn global add "$core_package"; do
+  read_yes_no 'Installing ARK Core failed. Try again?' || die 'ARK Core was not installed.'
+done
 
 # Persist PATH only if Yarn global binaries are not already present.
 yarn_bin=$(yarn global bin)
