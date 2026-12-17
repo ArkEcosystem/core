@@ -130,22 +130,6 @@ sudo apt-get update
 sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get install -y \
   ca-certificates curl gnupg locales apt-transport-https
 
-heading 'Removing previous Node.js installation and cache'
-# Clear the invoking user's npm cache before purging the system-managed packages.
-if command -v npm >/dev/null 2>&1; then
-  npm cache clean --force || warn 'Could not clear the existing npm cache; continuing.'
-fi
-# Remove the invoking user's nvm installation because it can shadow the system Node.js.
-if [[ -d "$HOME/.nvm" ]]; then
-  rm -rf -- "$HOME/.nvm"
-fi
-sudo env DEBIAN_FRONTEND=noninteractive apt-get purge -y nodejs npm
-# Clear legacy manually installed Node.js files from standard /usr/local locations.
-sudo rm -f -- /usr/local/bin/node /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
-sudo rm -rf -- /usr/local/lib/node_modules /usr/local/include/node
-sudo find /usr/local/share/man -type f \( -name 'node.1*' -o -name 'npm-*' -o -name 'npx-*' -o -name 'corepack-*' \) -delete 2>/dev/null || true
-sudo apt-get clean
-
 heading 'Configuring Node.js repository'
 sudo install -d -m 0755 /usr/share/keyrings
 install_apt_key 'https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key' "$NODE_KEYRING"
@@ -163,6 +147,23 @@ pg_codename=${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}
 [[ -n $pg_codename ]] || die 'Could not determine the OS codename for the PostgreSQL repository.'
 printf 'deb [signed-by=%s] https://apt.postgresql.org/pub/repos/apt %s-pgdg main\n' "$PG_KEYRING" "$pg_codename" \
   | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+
+heading 'Removing previous Node.js installation and cache'
+# Clear the invoking user's npm cache before purging the system-managed packages.
+if command -v npm >/dev/null 2>&1; then
+  npm cache clean --force || warn 'Could not clear the existing npm cache; continuing.'
+fi
+# Remove the invoking user's nvm installation because it can shadow the system Node.js.
+if [[ -d "$HOME/.nvm" ]]; then
+  rm -rf -- "$HOME/.nvm"
+fi
+sudo env DEBIAN_FRONTEND=noninteractive apt-get purge -y nodejs npm
+# Clear legacy manually installed Node.js files from standard /usr/local locations.
+sudo rm -f -- /usr/local/bin/node /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+sudo rm -rf -- /usr/local/lib/node_modules /usr/local/include/node
+sudo find /usr/local/share/man -type f \( -name 'node.1*' -o -name 'npm-*' -o -name 'npx-*' -o -name 'corepack-*' \) -delete 2>/dev/null || true
+sudo apt-get clean
+
 heading 'Installing Node.js, Yarn, PostgreSQL, and build dependencies'
 sudo apt-get update
 sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get install -y \
