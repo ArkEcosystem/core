@@ -43,10 +43,16 @@ if [[ -t 1 ]] && command -v tput >/dev/null && [[ $(tput colors 2>/dev/null || p
   RED=$(tput setaf 1); GREEN=$(tput setaf 2); YELLOW=$(tput setaf 3)
   BLUE=$(tput setaf 4); BOLD=$(tput bold); RESET=$(tput sgr0)
 fi
-heading() { printf '  %s==>%s %s\n' "$BLUE" "$RESET" "$*"; }
+heading() { step=$*; printf '  %s==>%s %s\n' "$BLUE" "$RESET" "$*"; }
 success() { printf '  %s==>%s %s\n' "$GREEN" "$RESET" "$*"; }
 warn() { printf '  %s==>%s %s\n' "$YELLOW" "$RESET" "$*"; }
 die() { printf '  %sERROR:%s %s\n' "$RED" "$RESET" "$*" >&2; exit 1; }
+report_failure() {
+  local status=$?
+  if (( status != 0 )); then
+    printf '  %sERROR:%s The installation failed at step: %s\n  Fix the problem above and run the installer again to continue.\n' "$RED" "$RESET" "$step" >&2
+  fi
+}
 
 read_yes_no() {
   local prompt=$1 answer
@@ -128,6 +134,7 @@ install_apt_key() {
   rm -f "$temporary" "$temporary.gpg"
 }
 
+trap report_failure EXIT
 heading 'Installing prerequisites'
 sudo apt-get update
 sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get install -y \
@@ -221,6 +228,7 @@ fi
 success 'ARK Core and system dependencies are installed.'
 
 if [[ -n $db_user ]]; then
+  heading 'Configuring the PostgreSQL database'
   user_exists=$(sudo -u postgres psql -XAtq -v db_user="$db_user" -f - <<'SQL'
 SELECT 1 FROM pg_roles WHERE rolname = :'db_user';
 SQL
