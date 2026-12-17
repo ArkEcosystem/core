@@ -112,6 +112,9 @@ if read_yes_no 'Would you like to configure a PostgreSQL user and database?'; th
   read_yes_no 'Create/update these database settings?' || die 'Database setup cancelled.'
 fi
 
+warn 'Any existing Node.js installation will be removed: the nodejs and npm packages, ~/.nvm, and Node.js files in /usr/local.'
+read_yes_no 'Continue?' || die 'Installation cancelled.'
+
 # APT repository setup is repeated safely and keys are installed as dearmored keyrings.
 install_apt_key() {
   local url=$1 destination=$2 temporary
