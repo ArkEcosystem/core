@@ -202,10 +202,10 @@ fi
 
 heading 'Installing PM2'
 sudo npm install --global pm2@7
-sudo pm2 install pm2-logrotate
-sudo pm2 set pm2-logrotate:max_size 500M
-sudo pm2 set pm2-logrotate:compress true
-sudo pm2 set pm2-logrotate:retain 7
+pm2 install pm2-logrotate
+pm2 set pm2-logrotate:max_size 500M
+pm2 set pm2-logrotate:compress true
+pm2 set pm2-logrotate:retain 7
 
 heading 'Installing ARK Core'
 touch "$INSTALL_MARKER"
