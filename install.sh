@@ -82,7 +82,7 @@ while true; do
     1|mainnet)
       install_target='MainNET'
       core_package='@arkecosystem/core@latest-node24'
-      config_args=()
+      config_args=(--network=mainnet)
       break
       ;;
     2|devnet)
@@ -236,9 +236,9 @@ CREATE DATABASE :"db_name" OWNER :"db_user";
 SQL
   fi
 
-  ark env:set --key=CORE_DB_USERNAME --value="$db_user"
-  ark env:set --key=CORE_DB_PASSWORD --value="$db_password"
-  ark env:set --key=CORE_DB_DATABASE --value="$db_name"
+  ark env:set "${config_args[@]}" --key=CORE_DB_USERNAME --value="$db_user"
+  ark env:set "${config_args[@]}" --key=CORE_DB_PASSWORD --value="$db_password"
+  ark env:set "${config_args[@]}" --key=CORE_DB_DATABASE --value="$db_name"
   unset db_password
 fi
 success 'ARK Core setup complete.'
