@@ -137,7 +137,7 @@ install_apt_key() {
 trap report_failure EXIT
 heading 'Installing prerequisites'
 sudo apt-get update
-sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get install -y \
+sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get -o DPkg::Lock::Timeout=-1 install -y \
   ca-certificates curl gnupg locales apt-transport-https
 
 heading 'Configuring Node.js repository'
@@ -167,7 +167,7 @@ fi
 if [[ -d "$HOME/.nvm" ]]; then
   rm -rf -- "$HOME/.nvm"
 fi
-sudo env DEBIAN_FRONTEND=noninteractive apt-get purge -y nodejs npm
+sudo env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=-1 purge -y nodejs npm
 # Clear legacy manually installed Node.js files from standard /usr/local locations.
 sudo rm -f -- /usr/local/bin/node /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 sudo rm -rf -- /usr/local/lib/node_modules /usr/local/include/node
@@ -176,7 +176,7 @@ sudo apt-get clean
 
 heading 'Installing Node.js, Yarn, PostgreSQL, and build dependencies'
 sudo apt-get update
-sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get install -y \
+sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get -o DPkg::Lock::Timeout=-1 install -y \
   "nodejs" yarn "postgresql-${PG_MAJOR}" git bc wget build-essential python-is-python3 \
   pkg-config libtool autoconf automake libpq-dev jq libjemalloc-dev python3-setuptools
 
