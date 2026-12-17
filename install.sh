@@ -9,6 +9,7 @@ readonly PG_MAJOR=18
 readonly NODE_KEYRING='/usr/share/keyrings/nodesource.gpg'
 readonly PG_KEYRING='/usr/share/keyrings/postgresql.gpg'
 readonly YARN_KEYRING='/usr/share/keyrings/yarnkey.gpg'
+readonly INSTALL_MARKER="$HOME/.ark-core-install-incomplete"
 
 if [[ ! -t 0 || ! -t 1 ]]; then
   printf 'Run this installer in an interactive terminal.\n' >&2
@@ -57,14 +58,14 @@ ark_configure_manual_upgrade_message() {
   printf 'This installer is designed for a clean host. An existing ARK Core installation was detected. Please use a fresh host or upgrade the current host manually; no installation changes have been made.\n' >&2
 }
 
-if command -v ark >/dev/null 2>&1; then
+if [[ -e $INSTALL_MARKER ]]; then
+  warn 'A previous run of this installer did not finish. Continuing it.'
+elif command -v ark >/dev/null 2>&1; then
   existing_ark_version=$(ark --version 2>/dev/null | head -n 1 || true)
   printf 'Existing ARK Core command found: %s\n' "${existing_ark_version:-version unavailable}" >&2
   ark_configure_manual_upgrade_message
   exit 1
-fi
-
-if command -v yarn >/dev/null 2>&1; then
+elif command -v yarn >/dev/null 2>&1; then
   yarn_global_dir=$(yarn global dir 2>/dev/null || true)
   existing_core_package="$yarn_global_dir/node_modules/@arkecosystem/core/package.json"
   if [[ -n $yarn_global_dir && -f $existing_core_package ]]; then
@@ -183,6 +184,7 @@ sudo pm2 set pm2-logrotate:compress true
 sudo pm2 set pm2-logrotate:retain 7
 
 heading 'Installing ARK Core'
+touch "$INSTALL_MARKER"
 yarn global add "$core_package"
 
 # Persist PATH only if Yarn global binaries are not already present.
@@ -192,7 +194,12 @@ if ! grep -Fq "$yarn_bin" "$HOME/.bashrc" 2>/dev/null; then
 fi
 export PATH="$yarn_bin:$PATH"
 command -v ark >/dev/null || die 'ARK CLI was installed but is not on PATH.'
-ark config:publish "${config_args[@]}"
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/ark-core/${install_target,,}"
+if [[ -d $config_dir ]]; then
+  warn "Keeping the existing configuration in $config_dir."
+else
+  ark config:publish "${config_args[@]}"
+fi
 
 success 'ARK Core and system dependencies are installed.'
 
@@ -241,5 +248,6 @@ SQL
   ark env:set "${config_args[@]}" --key=CORE_DB_DATABASE --value="$db_name"
   unset db_password
 fi
+rm -f "$INSTALL_MARKER"
 success 'ARK Core setup complete.'
 printf 'Open a new shell (or run: source ~/.bashrc) to load PATH and locale changes.\n'
