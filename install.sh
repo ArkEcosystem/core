@@ -105,18 +105,15 @@ while true; do
 done
 heading "Selected ${install_target}."
 
-db_user=''
-if read_yes_no 'Would you like to configure a PostgreSQL user and database?'; then
-  read -r -p 'Database username [ark]: ' db_user
-  db_user=${db_user:-ark}
-  read -r -s -p 'Database password: ' db_password; printf '\n'
-  [[ -n $db_password ]] || die 'The database password must be non-empty.'
-  read -r -p "Database name [ark_${install_target,,}]: " db_name
-  db_name=${db_name:-ark_${install_target,,}}
+read -r -p 'Database username [ark]: ' db_user
+db_user=${db_user:-ark}
+read -r -s -p 'Database password: ' db_password; printf '\n'
+[[ -n $db_password ]] || die 'The database password must be non-empty.'
+read -r -p "Database name [ark_${install_target,,}]: " db_name
+db_name=${db_name:-ark_${install_target,,}}
 
-  printf 'User: %s\nDatabase: %s\n' "$db_user" "$db_name"
-  read_yes_no 'Create/update these database settings?' || die 'Database setup cancelled.'
-fi
+printf 'User: %s\nDatabase: %s\n' "$db_user" "$db_name"
+read_yes_no 'Create/update these database settings?' || die 'Database setup cancelled.'
 
 warn 'Any existing Node.js installation will be removed: the nodejs and npm packages, ~/.nvm, and Node.js files in /usr/local.'
 read_yes_no 'Continue?' || die 'Installation cancelled.'
@@ -229,44 +226,43 @@ fi
 
 success 'ARK Core and system dependencies are installed.'
 
-if [[ -n $db_user ]]; then
-  heading 'Configuring the PostgreSQL database'
-  user_exists=$(sudo -u postgres psql -XAtq -v db_user="$db_user" -f - <<'SQL'
+heading 'Configuring the PostgreSQL database'
+user_exists=$(sudo -u postgres psql -XAtq -v db_user="$db_user" -f - <<'SQL'
 SELECT 1 FROM pg_roles WHERE rolname = :'db_user';
 SQL
 )
-  db_exists=$(sudo -u postgres psql -XAtq -v db_name="$db_name" -f - <<'SQL'
+db_exists=$(sudo -u postgres psql -XAtq -v db_name="$db_name" -f - <<'SQL'
 SELECT 1 FROM pg_database WHERE datname = :'db_name';
 SQL
 )
 
-  if [[ $user_exists == 1 ]]; then
-    warn "Database role '$db_user' already exists; updating its password and CREATEDB privilege."
-    sudo -u postgres psql -Xv ON_ERROR_STOP=1 -v db_user="$db_user" -v db_password="$db_password" -f - <<'SQL'
+if [[ $user_exists == 1 ]]; then
+  warn "Database role '$db_user' already exists; updating its password and CREATEDB privilege."
+  sudo -u postgres psql -Xv ON_ERROR_STOP=1 -v db_user="$db_user" -v db_password="$db_password" -f - <<'SQL'
 ALTER ROLE :"db_user" WITH LOGIN CREATEDB PASSWORD :'db_password';
 SQL
-  else
-    sudo -u postgres psql -Xv ON_ERROR_STOP=1 -v db_user="$db_user" -v db_password="$db_password" -f - <<'SQL'
+else
+  sudo -u postgres psql -Xv ON_ERROR_STOP=1 -v db_user="$db_user" -v db_password="$db_password" -f - <<'SQL'
 CREATE ROLE :"db_user" WITH LOGIN CREATEDB PASSWORD :'db_password';
 SQL
-  fi
+fi
 
-  if [[ $db_exists == 1 ]]; then
-    warn "Database '$db_name' exists. It will be kept and its owner will be changed."
-    sudo -u postgres psql -Xv ON_ERROR_STOP=1 -v db_name="$db_name" -v db_user="$db_user" -f - <<'SQL'
+if [[ $db_exists == 1 ]]; then
+  warn "Database '$db_name' exists. It will be kept and its owner will be changed."
+  sudo -u postgres psql -Xv ON_ERROR_STOP=1 -v db_name="$db_name" -v db_user="$db_user" -f - <<'SQL'
 ALTER DATABASE :"db_name" OWNER TO :"db_user";
 SQL
-  else
-    sudo -u postgres psql -Xv ON_ERROR_STOP=1 -v db_name="$db_name" -v db_user="$db_user" -f - <<'SQL'
+else
+  sudo -u postgres psql -Xv ON_ERROR_STOP=1 -v db_name="$db_name" -v db_user="$db_user" -f - <<'SQL'
 CREATE DATABASE :"db_name" OWNER :"db_user";
 SQL
-  fi
-
-  ark env:set "${config_args[@]}" --key=CORE_DB_USERNAME --value="$db_user"
-  ark env:set "${config_args[@]}" --key=CORE_DB_PASSWORD --value="$db_password"
-  ark env:set "${config_args[@]}" --key=CORE_DB_DATABASE --value="$db_name"
-  unset db_password
 fi
+
+ark env:set "${config_args[@]}" --key=CORE_DB_USERNAME --value="$db_user"
+ark env:set "${config_args[@]}" --key=CORE_DB_PASSWORD --value="$db_password"
+ark env:set "${config_args[@]}" --key=CORE_DB_DATABASE --value="$db_name"
+unset db_password
+
 rm -f "$INSTALL_MARKER"
 success 'ARK Core setup complete.'
 printf 'Open a new shell (or run: source ~/.bashrc) to load PATH and locale changes.\n'
