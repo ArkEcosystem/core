@@ -115,9 +115,6 @@ read -r -s -p 'Database password: ' db_password; printf '\n'
 read -r -p "Database name [ark_${install_target,,}]: " db_name
 db_name=${db_name:-ark_${install_target,,}}
 
-printf 'User: %s\nDatabase: %s\n' "$db_user" "$db_name"
-read_yes_no 'Create/update these database settings?' || die 'Database setup cancelled.'
-
 warn 'Any existing Node.js installation will be removed: the nodejs and npm packages, ~/.nvm, and Node.js files in /usr/local.'
 read_yes_no 'Continue?' || die 'Installation cancelled.'
 
