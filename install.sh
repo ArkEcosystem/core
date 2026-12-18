@@ -60,25 +60,28 @@ read_yes_no() {
   [[ $answer =~ ^([yY]|[yY][eE][sS])$ ]]
 }
 
-ark_configure_manual_upgrade_message() {
-  printf 'This installer is designed for a clean host. An existing ARK Core installation was detected. Please use a fresh host or upgrade the current host manually; no installation changes have been made.\n' >&2
+confirm_reinstall() {
+  if [[ ! $1 =~ ^[0-9]+\.[0-9]+\.[0-9]+ || $(printf '%s\n' 3.14.0 "$1" | sort -V | head -n 1) != 3.14.0 ]]; then
+    printf 'This installer can only reinstall ARK Core 3.14.0 or newer. Please use a fresh host or follow the upgrade guide at https://ark.dev/docs/core/releases/upgrade/node-24; no installation changes have been made.\n' >&2
+    exit 1
+  fi
+  warn 'Continuing reinstalls ARK Core and keeps its configuration and database.'
+  read_yes_no 'Reinstall ARK Core?' || die 'Installation cancelled.'
 }
 
 if [[ -e $INSTALL_MARKER ]]; then
   warn 'A previous run of this installer did not finish. Continuing it.'
 elif command -v ark >/dev/null 2>&1; then
-  existing_ark_version=$(ark --version 2>/dev/null | head -n 1 || true)
+  existing_ark_version=$(ark version 2>/dev/null | head -n 1 || true)
   printf 'Existing ARK Core command found: %s\n' "${existing_ark_version:-version unavailable}" >&2
-  ark_configure_manual_upgrade_message
-  exit 1
+  confirm_reinstall "$existing_ark_version"
 elif command -v yarn >/dev/null 2>&1; then
   yarn_global_dir=$(yarn global dir 2>/dev/null || true)
   existing_core_package="$yarn_global_dir/node_modules/@arkecosystem/core/package.json"
   if [[ -n $yarn_global_dir && -f $existing_core_package ]]; then
     existing_ark_version=$(node -e 'process.stdout.write(require(process.argv[1]).version)' "$existing_core_package" 2>/dev/null || printf 'version unavailable')
     printf 'Existing global ARK Core package found: %s\n' "$existing_ark_version" >&2
-    ark_configure_manual_upgrade_message
-    exit 1
+    confirm_reinstall "$existing_ark_version"
   fi
 fi
 
