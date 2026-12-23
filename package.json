@@ -82,7 +82,7 @@
     "moment-timezone": "0.5.44",
     "nock": "13.5.1",
     "node-gyp": "11.5.0",
-    "npm-check-updates": "16.14.14",
+    "npm-check-updates": "23.1.0",
     "prettier": "2.4.0",
     "rimraf": "5.0.5",
     "sinon": "17.0.1",
